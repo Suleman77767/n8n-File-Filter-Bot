@@ -1,0 +1,345 @@
+{
+  "name": "My workflow 2",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -224,
+        0
+      ],
+      "id": "cb3ddb4a-e329-4702-ba54-124809ec2c26",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1fBk9V8Z6idIrm7Dz0-4HKXHFck0USO_VKOkYbnWL70c",
+          "mode": "list",
+          "cachedResultName": "customer_records_with_due_date",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1fBk9V8Z6idIrm7Dz0-4HKXHFck0USO_VKOkYbnWL70c/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 281044000,
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1fBk9V8Z6idIrm7Dz0-4HKXHFck0USO_VKOkYbnWL70c/edit#gid=281044000"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -32,
+        0
+      ],
+      "id": "813312e2-28c2-412c-8082-e7c07e8f9697",
+      "name": "Get row(s) in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CxkqSAjsWxk6jlAy",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "973ad173-9e64-4af1-b489-29f123afcff9",
+              "leftValue": "={{ $json['Payment Status'] }}",
+              "rightValue": "Paid",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        160,
+        0
+      ],
+      "id": "0eb60730-d63c-4517-bf94-ae937702568e",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5ea4640f-5019-4ce8-91e3-5c83c0debf9a",
+              "leftValue": "={{ $json['Payment Status'] }}",
+              "rightValue": "Unpaid",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        144,
+        -144
+      ],
+      "id": "1ff05f52-6ade-4f4c-9d8d-8a9777bfff1f",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json['Customer Email'] }}",
+        "subject": "Your Invoice is Due",
+        "message": "=Hi  {{ $json['Customer Name'] }},Your invoice is Due on {{ $json['Due Date'] }},Please make sure you pay your invoice before {{ $json['Due Date'] }},\n\nRegars,\nCustomer Service team",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        592,
+        -112
+      ],
+      "id": "4a5539e2-86c7-484b-b3e1-79a0fc9828f2",
+      "name": "Send a message",
+      "webhookId": "65c627d1-2e83-48e9-ba63-a1e9e888b908",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "82yo8u2TcXuJz1oS",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json['Customer Email'] }}",
+        "subject": "Important ! Your Invoice is offed Due",
+        "message": "=Hi  {{ $json['Customer Name'] }},This is inform you to that you invoice is passed due.Please pay your Invoice for further panalty\nRegards,\nInformation Office",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        592,
+        48
+      ],
+      "id": "0ccf05e7-b86a-44f1-aa8e-f920d225a751",
+      "name": "Send a message1",
+      "webhookId": "a777b611-6699-4086-9c33-8263d464ac86",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "82yo8u2TcXuJz1oS",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json['Payment Status'] }}",
+                    "rightValue": "Unpaid",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "be377c44-7741-4300-9fcf-508a0ffd3b62"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "ec654147-c1d1-4cf0-b238-1d079efad81b",
+                    "leftValue": "={{ $json['Payment Status'] }}",
+                    "rightValue": "Overdue",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "364c5cd5-2fbd-4eb2-81c1-78c5c4cc50eb",
+                    "leftValue": "={{ $json['Customer Name'] }}",
+                    "rightValue": "Waiting",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        320,
+        -16
+      ],
+      "id": "65710b57-d772-4fbf-9d49-f025e6433e8d",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "sendTo": "hamayunsuleman09@gmail.com",
+        "subject": "Check THis",
+        "message": "Check this is the last warning",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        608,
+        192
+      ],
+      "id": "bd0bfea8-3ca1-4ce0-b5a6-c103216b3717",
+      "name": "Send a message2",
+      "webhookId": "aa6a823d-7fa1-4c09-b051-98cd4dc183f2",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "82yo8u2TcXuJz1oS",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [],
+        []
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "019bd27a-6aef-4a80-9f73-2275f8c85c36",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1a29aa3a1d6a37801ff6c8279fa24102c52557176d1810171e73cc5643198cb7"
+  },
+  "id": "NycRd9xu2gzxqAp0",
+  "tags": []
+}
